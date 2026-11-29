@@ -1,0 +1,36 @@
+{
+  "server": "http://192.168.1.180/eduvora",
+  "publishDir": "../downloads",
+  "apps": {
+    "parent": {
+      "id": "cm.credora.parent",
+      "name": "CREDORA Parent",
+      "version": "1.0.0",
+      "build": 1,
+      "entry": "index.php?r=sms/auth",
+      "iconBg": "#0B1437",
+      "audience": { "en": "For parents", "fr": "Pour les parents" },
+      "notes": "First release."
+    },
+    "teacher": {
+      "id": "cm.credora.teacher",
+      "name": "CREDORA Teacher",
+      "version": "1.0.0",
+      "build": 1,
+      "entry": "index.php?r=sms/auth",
+      "iconBg": "#0E2A6B",
+      "audience": { "en": "For teachers", "fr": "Pour les enseignants" },
+      "notes": "First release."
+    },
+    "connect": {
+      "id": "cm.credora.connect",
+      "name": "CREDORA Connect",
+      "version": "1.0.0",
+      "build": 1,
+      "entry": "index.php?r=connect/feed",
+      "iconBg": "#123B9A",
+      "audience": { "en": "For educators", "fr": "Pour les éducateurs" },
+      "notes": "First release."
+    }
+  }
+}

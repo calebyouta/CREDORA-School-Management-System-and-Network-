@@ -1,0 +1,12 @@
+# Android app packages published by mobile/build.mjs
+Options -Indexes
+AddType application/vnd.android.package-archive .apk
+<IfModule mod_headers.c>
+  <FilesMatch "\.apk$">
+    Header set Content-Disposition "attachment"
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+<FilesMatch "\.json$">
+  Require all denied
+</FilesMatch>

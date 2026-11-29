@@ -1,0 +1,31 @@
+# ---- Secrets: never commit ----
+/config/config.php
+/mobile/keystore/
+/mobile/google-services*.json
+*.jks
+*.keystore
+*.pem
+.env
+
+# ---- Runtime data (uploads, logs, backups, keys, temp files) ----
+/storage/*
+!/storage/.htaccess
+!/storage/*/
+/storage/*/*
+!/storage/*/.gitkeep
+
+# ---- Mobile build output (recreated by `node build.mjs`) ----
+/mobile/node_modules/
+/mobile/apps/
+/mobile/*.log
+
+# ---- Published app downloads (built files) ----
+/downloads/*.apk
+/downloads/apps.json
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,11 @@
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(app|config|database|storage|lang|solver|tests|docs|mobile)(/|$) - [F,L]
+</IfModule>
+<FilesMatch "\.(sql|md|log|py|sh|ini)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^composer\.(json|lock)$">
+  Require all denied
+</FilesMatch>

@@ -1,0 +1,19 @@
+{
+  "name": "credora-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CREDORA Android apps (Parent, Teacher, Connect) — Capacitor shells around the CREDORA web platform",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:parent": "node build.mjs parent",
+    "build:teacher": "node build.mjs teacher",
+    "build:connect": "node build.mjs connect"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/push-notifications": "^8.1.3"
+  }
+}

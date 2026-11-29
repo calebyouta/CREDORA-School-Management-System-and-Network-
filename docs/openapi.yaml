@@ -1,0 +1,211 @@
+openapi: 3.0.3
+info:
+  title: CREDORA REST API
+  version: "1.0"
+  description: |
+    Versioned JSON API (SRS 12.3). Authentication uses the signed-in web/PWA session cookie.
+    Errors always have the shape `{"error":{"code":<int>,"message":<string>}}`.
+    Developed by CodeRoot Technologies.
+servers:
+  - url: "{base}/index.php"
+    variables:
+      base:
+        default: http://localhost/eduvora
+paths:
+  /?r=api/v1&endpoint=health:
+    get:
+      summary: Service health
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  version: { type: string, example: 2.0.0 }
+                  time: { type: string, format: date-time }
+  /?r=api/v1&endpoint=me:
+    get:
+      summary: Current user (school or Connect/platform account)
+      responses:
+        "200":
+          description: Current identity
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    properties:
+                      kind: { type: string, enum: [sms] }
+                      id: { type: integer }
+                      name: { type: string }
+                      school_id: { type: integer }
+                      role: { type: string }
+                      roles: { type: array, items: { type: string } }
+                  - type: object
+                    properties:
+                      kind: { type: string, enum: [platform] }
+                      id: { type: integer }
+                      name: { type: string }
+                      type: { type: string }
+                      plan: { type: string }
+        "401": { $ref: "#/components/responses/Error" }
+  /?r=api/v1&endpoint=timetable:
+    get:
+      summary: Published timetable, scoped to the caller (teacher = own lessons, parent = children's classes)
+      responses:
+        "200":
+          description: Timetable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  version:
+                    nullable: true
+                    type: object
+                    properties:
+                      id: { type: integer }
+                      name: { type: string }
+                      published_at: { type: string }
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        day: { type: integer, description: 1 = Monday }
+                        period: { type: string }
+                        start_time: { type: string }
+                        end_time: { type: string }
+                        class: { type: string }
+                        subject: { type: string }
+                        teacher: { type: string, nullable: true }
+                        room: { type: string, nullable: true }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /?r=api/v1&endpoint=notifications:
+    get:
+      summary: The caller's notifications, newest first
+      parameters:
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+      responses:
+        "200":
+          description: Page of notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        title: { type: string }
+                        body: { type: string }
+                        link: { type: string, nullable: true }
+                        read_at: { type: string, nullable: true }
+                        created_at: { type: string }
+                  limit: { type: integer }
+                  offset: { type: integer }
+        "401": { $ref: "#/components/responses/Error" }
+  /?r=api/v1&endpoint=jobs:
+    get:
+      summary: Open vacancies from verified institutions (public)
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+      responses:
+        "200":
+          description: Page of vacancies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        title: { type: string }
+                        city: { type: string }
+                        subject: { type: string }
+                        level: { type: string }
+                        employment_type: { type: string }
+                        deadline: { type: string, nullable: true }
+                        institution: { type: string }
+                  limit: { type: integer }
+                  offset: { type: integer }
+  /?r=api/payment_webhook:
+    post:
+      summary: Campay payment callback
+      description: |
+        `signature` is a JWT signed with the Campay webhook key. Processing is idempotent:
+        a repeated callback is acknowledged without creating another payment or receipt (AC-013).
+      security: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [reference, status, signature]
+              properties:
+                reference: { type: string }
+                external_reference: { type: string }
+                status: { type: string, enum: [SUCCESSFUL, FAILED] }
+                amount: { type: integer }
+                signature: { type: string }
+      responses:
+        "200": { description: Accepted }
+        "400": { description: Payload mismatch or stale }
+        "401": { description: Invalid signature }
+  /?r=oidc/discovery&school={code}:
+    get:
+      summary: OpenID provider metadata for a participating school (My School)
+      security: []
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Provider metadata }
+        "404": { description: Unknown school }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: EDVSESS
+  parameters:
+    limit:
+      in: query
+      name: limit
+      schema: { type: integer, minimum: 1, default: 20 }
+    offset:
+      in: query
+      name: offset
+      schema: { type: integer, minimum: 0, default: 0 }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: integer }
+                  message: { type: string }
+security:
+  - session: []

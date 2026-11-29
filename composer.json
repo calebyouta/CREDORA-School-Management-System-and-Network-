@@ -1,0 +1,14 @@
+{
+    "name": "coderoot/credora",
+    "description": "CREDORA — school management, CREDORA Connect and careers",
+    "type": "project",
+    "license": "proprietary",
+    "config": {
+        "vendor-dir": "app/vendor",
+        "platform": { "php": "8.2" }
+    },
+    "require": {
+        "php": ">=8.2",
+        "dompdf/dompdf": "^3.1"
+    }
+}
